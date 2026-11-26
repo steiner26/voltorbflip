@@ -83,7 +83,7 @@
   background-color: $tile-color;
   font-family: Nunito Sans, sans-serif;
   font-weight: 700;
-  font-size: 35px;
+  font-size: 27px;
   z-index: 2;
 
   -webkit-text-stroke: 1px white;
@@ -96,11 +96,11 @@
   }
 
   @media (min-width: $breakpoint-mobile) {
-    font-size: 42px;
+    font-size: 33px;
   }
 
   @media (min-width: $breakpoint-tablet) {
-    font-size: 50px;
+    font-size: 40px;
   }
 }
 
@@ -120,7 +120,8 @@
 
   background-image: url(../../images/blanktile.svg);
   background-repeat: no-repeat;
-  background-size: 101%;
+  background-position: center;
+  background-size: 92% 92%;
 }
 
 %memo {

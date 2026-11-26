@@ -15,8 +15,9 @@ class GameContainer extends React.Component {
     this.state = {
       prevLevel: 1,
       level: 1,
-      totalCoins: 0,
+      totalCoins: (JSON.parse(localStorage.getItem('totalCoins')) || 0),
       currentCoins: 0,
+      flippedtiles: 0,
       maxCoins: 1,
       board: createGrid(() => ({})),
       memo: this.createMemo(),
@@ -40,8 +41,8 @@ class GameContainer extends React.Component {
   }
 
   componentDidUpdate(prevProps, prevState) {
-    if (prevState.currentCoins !== this.state.currentCoins) {
-      // this.updateStorage()
+    if (prevState !== this.state) {
+      this.updateStorage()
     }
     if (
       this.state.status === states.GAME &&
@@ -156,8 +157,12 @@ class GameContainer extends React.Component {
         const value = tile.value
         if (value) {
           newState.currentCoins = (prevState.currentCoins || 1) * value
+          if (value > 1) {
+            newState.flippedtiles = prevState.flippedtiles + 1
+          }
         } else {
           newState.currentCoins = 0
+          newState.flippedtiles = 0
           newState.status = states.GAMELOST
           newState.cursor = {}
         }
@@ -203,6 +208,7 @@ class GameContainer extends React.Component {
           99999
         )
         newState.currentCoins = 0
+        newState.flippedtiles = 0
         const { board, maxCoins } = createBoard(level)
         newState.board = board
         newState.maxCoins = maxCoins
@@ -210,9 +216,21 @@ class GameContainer extends React.Component {
         newState.status = states.NEWLEVEL
         this.timer = setTimeout(this.startGame, 2000)
       } else if (prevState.status === states.FLIPLOST) {
-        const level = levelDown(prevState.level)
+        const remainingSpecialTiles = prevState.board.reduce(
+          (count, row) =>
+            count +
+            row.reduce(
+              (rowCount, tile) =>
+                rowCount + (tile.value > 1 && !tile.flipped ? 1 : 0),
+              0
+            ),
+          0
+        )
+        const level = levelDown(prevState.level, remainingSpecialTiles)
         newState.level = level
         newState.prevLevel = prevState.level
+        newState.currentCoins = 0
+        newState.flippedtiles = 0
         const { board, maxCoins } = createBoard(level)
         newState.board = board
         newState.maxCoins = maxCoins
